@@ -1,0 +1,332 @@
+{
+  "info": {
+    "_postman_id": "4e73f4e2-6cf7-4fdf-b3f5-79a0e69888be",
+    "name": "RateCompare Backend API",
+    "description": "Postman Collection to test all endpoints for the RateCompare MongoDB Atlas backend.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testuser\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/auth/register",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testuser\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Companies",
+      "item": [
+        {
+          "name": "Get All Companies",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/api/companies?userId=REPLACE_WITH_USER_ID",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "companies"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "REPLACE_WITH_USER_ID"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Company",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"REPLACE_WITH_USER_ID\",\n  \"name\": \"Alpha Dynamics LLC\",\n  \"contact\": \"Jane Doe\",\n  \"phone\": \"555-0145\",\n  \"email\": \"jane@alphadynamics.com\",\n  \"address\": \"789 Industrial Blvd\",\n  \"description\": \"Raw steel sheet supplier\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/companies",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "companies"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Company",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alpha Dynamics LLC (Updated)\",\n  \"contact\": \"Jane Smith\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/companies/REPLACE_WITH_COMPANY_ID",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "companies",
+                "REPLACE_WITH_COMPANY_ID"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Company",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/api/companies/REPLACE_WITH_COMPANY_ID",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "companies",
+                "REPLACE_WITH_COMPANY_ID"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Product Quotes",
+      "item": [
+        {
+          "name": "Get Quotes for Company",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/api/quotes/REPLACE_WITH_COMPANY_ID?userId=REPLACE_WITH_USER_ID",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "quotes",
+                "REPLACE_WITH_COMPANY_ID"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "REPLACE_WITH_USER_ID"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add Product Quote",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"REPLACE_WITH_USER_ID\",\n  \"name\": \"Steel Beam Grade 1\",\n  \"sku\": \"ST-BM-01\",\n  \"category\": \"Raw Steel\",\n  \"price\": 145.50,\n  \"unit\": \"ton\",\n  \"description\": \"Structural steel support beams\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/quotes/REPLACE_WITH_COMPANY_ID",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "quotes",
+                "REPLACE_WITH_COMPANY_ID"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Product Quote",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 142.00,\n  \"description\": \"Discounted bulk volume rate\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/quotes/REPLACE_WITH_COMPANY_ID/REPLACE_WITH_QUOTE_ID",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "quotes",
+                "REPLACE_WITH_COMPANY_ID",
+                "REPLACE_WITH_QUOTE_ID"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Product Quote",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/api/quotes/REPLACE_WITH_COMPANY_ID/REPLACE_WITH_QUOTE_ID",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "quotes",
+                "REPLACE_WITH_COMPANY_ID",
+                "REPLACE_WITH_QUOTE_ID"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Dashboard Stats",
+      "item": [
+        {
+          "name": "Get Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/api/stats?userId=REPLACE_WITH_USER_ID",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "stats"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "REPLACE_WITH_USER_ID"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
