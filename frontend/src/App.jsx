@@ -1,26 +1,34 @@
-import React, { useState, useEffect } from 'react';
-import { LayoutDashboard, Building2, Package, LogOut, Scale, RefreshCw } from 'lucide-react';
-import Login from './components/Login';
-import Dashboard from './components/Dashboard';
-import Companies from './components/Companies';
-import Products from './components/Products';
+import React, { useState, useEffect } from "react";
+import {
+  LayoutDashboard,
+  Building2,
+  Package,
+  LogOut,
+  Scale,
+  RefreshCw,
+} from "lucide-react";
+import Login from "./components/Login";
+import Dashboard from "./components/Dashboard";
+import Companies from "./components/Companies";
+import Products from "./components/Products";
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
-  const [view, setView] = useState('dashboard');
+  const [view, setView] = useState("dashboard");
   const [selectedCompanyId, setSelectedCompanyId] = useState(null);
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
+  const API_URL = "https://pricemangement.onrender.com";
 
   // 1. Check if user session exists on mount
   useEffect(() => {
-    const savedUser = localStorage.getItem('vendor_compare_active_user');
+    const savedUser = localStorage.getItem("vendor_compare_active_user");
     if (savedUser) {
       try {
         setCurrentUser(JSON.parse(savedUser));
       } catch (err) {
-        localStorage.removeItem('vendor_compare_active_user');
+        localStorage.removeItem("vendor_compare_active_user");
       }
     }
   }, []);
@@ -29,17 +37,19 @@ export default function App() {
   const fetchCompanies = async () => {
     if (!currentUser?.id) return;
     setLoading(true);
-    setError('');
+    setError("");
     try {
-      const response = await fetch(`/api/companies?userId=${currentUser.id}`);
+      const response = await fetch(
+        `${API_URL}/api/companies?userId=${currentUser.id}`,
+      );
       if (!response.ok) {
-        throw new Error('Failed to fetch companies from database.');
+        throw new Error("Failed to fetch companies from database.");
       }
       const data = await response.json();
       setCompanies(data);
     } catch (err) {
       console.error(err);
-      setError('Could not establish connection to MongoDB Atlas database.');
+      setError("Could not establish connection to MongoDB Atlas database.");
     } finally {
       setLoading(false);
     }
@@ -49,7 +59,7 @@ export default function App() {
   useEffect(() => {
     if (currentUser) {
       fetchCompanies();
-      setView('dashboard');
+      setView("dashboard");
       setSelectedCompanyId(null);
     } else {
       setCompanies([]);
@@ -59,12 +69,12 @@ export default function App() {
 
   // Auth actions
   const handleLogin = (user) => {
-    localStorage.setItem('vendor_compare_active_user', JSON.stringify(user));
+    localStorage.setItem("vendor_compare_active_user", JSON.stringify(user));
     setCurrentUser(user);
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('vendor_compare_active_user');
+    localStorage.removeItem("vendor_compare_active_user");
     setCurrentUser(null);
   };
 
@@ -73,49 +83,59 @@ export default function App() {
     try {
       if (editId) {
         // Edit Company
-        const response = await fetch(`/api/companies/${editId}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(companyData)
+        const response = await fetch(`${API_URL}/api/companies/${editId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(companyData),
         });
-        if (!response.ok) throw new Error('Failed to update company.');
+        if (!response.ok) throw new Error("Failed to update company.");
         const updated = await response.json();
-        setCompanies(prev => prev.map(c => (c._id === editId || c.id === editId ? updated : c)));
+        setCompanies((prev) =>
+          prev.map((c) => (c._id === editId || c.id === editId ? updated : c)),
+        );
       } else {
         // Add Company
-        const response = await fetch('/api/companies', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId: currentUser.id, ...companyData })
+        const response = await fetch(`${API_URL}/api/companies`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId: currentUser.id, ...companyData }),
         });
-        if (!response.ok) throw new Error('Failed to create company.');
+        if (!response.ok) throw new Error("Failed to create company.");
         const created = await response.json();
-        setCompanies(prev => [created, ...prev]);
+        setCompanies((prev) => [created, ...prev]);
       }
     } catch (err) {
       console.error(err);
-      alert('Failed to save company to MongoDB database. Verify server is running.');
+      alert(
+        "Failed to save company to MongoDB database. Verify server is running.",
+      );
     }
   };
 
   const handleDeleteCompany = async (companyId) => {
-    if (!confirm('Are you sure you want to delete this company? All associated products and prices will be permanently deleted from MongoDB.')) {
+    if (
+      !confirm(
+        "Are you sure you want to delete this company? All associated products and prices will be permanently deleted from MongoDB.",
+      )
+    ) {
       return;
     }
     try {
-      const response = await fetch(`/api/companies/${companyId}`, {
-        method: 'DELETE'
+      const response = await fetch(`${API_URL}/api/companies/${companyId}`, {
+        method: "DELETE",
       });
-      if (!response.ok) throw new Error('Failed to delete company.');
-      
-      setCompanies(prev => prev.filter(c => c._id !== companyId && c.id !== companyId));
+      if (!response.ok) throw new Error("Failed to delete company.");
+
+      setCompanies((prev) =>
+        prev.filter((c) => c._id !== companyId && c.id !== companyId),
+      );
       if (selectedCompanyId === companyId) {
         setSelectedCompanyId(null);
-        setView('companies');
+        setView("companies");
       }
     } catch (err) {
       console.error(err);
-      alert('Failed to delete company from database.');
+      alert("Failed to delete company from database.");
     }
   };
 
@@ -123,23 +143,38 @@ export default function App() {
   const renderView = () => {
     if (loading) {
       return (
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh', gap: '0.5rem', color: 'var(--text-muted)' }}>
-          <RefreshCw size={24} style={{ animation: 'spin 1s linear infinite' }} />
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            height: "50vh",
+            gap: "0.5rem",
+            color: "var(--text-muted)",
+          }}
+        >
+          <RefreshCw
+            size={24}
+            style={{ animation: "spin 1s linear infinite" }}
+          />
           <span>Synchronizing with MongoDB Atlas...</span>
         </div>
       );
     }
 
     switch (view) {
-      case 'dashboard':
+      case "dashboard":
         return (
           <Dashboard
             currentUser={currentUser}
-            setView={(v) => { setView(v); setSelectedCompanyId(null); }}
+            setView={(v) => {
+              setView(v);
+              setSelectedCompanyId(null);
+            }}
             setSelectedCompanyId={setSelectedCompanyId}
           />
         );
-      case 'companies':
+      case "companies":
         return (
           <Companies
             currentUser={currentUser}
@@ -151,14 +186,16 @@ export default function App() {
             onDeleteCompany={handleDeleteCompany}
           />
         );
-      case 'products':
+      case "products":
+        return <Products currentUser={currentUser} />;
+      default:
         return (
-          <Products
+          <Dashboard
             currentUser={currentUser}
+            setView={setView}
+            setSelectedCompanyId={setSelectedCompanyId}
           />
         );
-      default:
-        return <Dashboard currentUser={currentUser} setView={setView} setSelectedCompanyId={setSelectedCompanyId} />;
     }
   };
 
@@ -178,24 +215,33 @@ export default function App() {
 
         <nav className="nav-links">
           <div
-            className={`nav-item ${view === 'dashboard' ? 'active' : ''}`}
-            onClick={() => { setView('dashboard'); setSelectedCompanyId(null); }}
+            className={`nav-item ${view === "dashboard" ? "active" : ""}`}
+            onClick={() => {
+              setView("dashboard");
+              setSelectedCompanyId(null);
+            }}
           >
             <LayoutDashboard size={20} />
             <span className="nav-text">Dashboard</span>
           </div>
 
           <div
-            className={`nav-item ${view === 'companies' ? 'active' : ''}`}
-            onClick={() => { setView('companies'); setSelectedCompanyId(null); }}
+            className={`nav-item ${view === "companies" ? "active" : ""}`}
+            onClick={() => {
+              setView("companies");
+              setSelectedCompanyId(null);
+            }}
           >
             <Building2 size={20} />
             <span className="nav-text">Companies</span>
           </div>
 
           <div
-            className={`nav-item ${view === 'products' ? 'active' : ''}`}
-            onClick={() => { setView('products'); setSelectedCompanyId(null); }}
+            className={`nav-item ${view === "products" ? "active" : ""}`}
+            onClick={() => {
+              setView("products");
+              setSelectedCompanyId(null);
+            }}
           >
             <Package size={20} />
             <span className="nav-text">Products</span>
@@ -205,10 +251,16 @@ export default function App() {
         <div className="sidebar-footer">
           <div className="user-profile">
             <div className="user-info">
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Logged in as</span>
+              <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
+                Logged in as
+              </span>
               <span className="username-display">{currentUser.username}</span>
             </div>
-            <button className="logout-btn" onClick={handleLogout} title="Log Out">
+            <button
+              className="logout-btn"
+              onClick={handleLogout}
+              title="Log Out"
+            >
               <LogOut size={18} />
             </button>
           </div>
@@ -218,7 +270,16 @@ export default function App() {
       {/* Main Panel View Area */}
       <main className="main-content">
         {error && (
-          <div style={{ color: 'var(--danger)', marginBottom: '1.5rem', background: 'rgba(239, 68, 68, 0.1)', padding: '0.75rem 1.25rem', borderRadius: 'var(--radius-md)', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
+          <div
+            style={{
+              color: "var(--danger)",
+              marginBottom: "1.5rem",
+              background: "rgba(239, 68, 68, 0.1)",
+              padding: "0.75rem 1.25rem",
+              borderRadius: "var(--radius-md)",
+              border: "1px solid rgba(239, 68, 68, 0.2)",
+            }}
+          >
             {error}
           </div>
         )}
